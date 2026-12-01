@@ -203,34 +203,56 @@
   pane(platform === "android" ? "android" : "windows");
 
   /* ---------- Guided scroll: the step in the middle of the reading area drives the device ---------- */
-  var steps = $all(".step"), now = "home";
+  var steps = $all(".step"), tour = $("#tour"), now = "home";
+  function isSmall() { return window.innerWidth < 900; }
+  function show(name) {
+    now = name;
+    steps.forEach(function (s) { s.classList.toggle("now", s.getAttribute("data-step") === name); });
+    select(tour, $('[data-go="' + name + '"]', tour));
+  }
   function onScroll() {
-    var small = window.innerWidth < 900, line = window.innerHeight * (small ? 0.8 : 0.55), pick = steps[0];
-    steps.forEach(function (s) { if (s.getBoundingClientRect().top < line) pick = s; });
-    var name = pick.getAttribute("data-step");
-    if (name !== now) {
-      now = name;
-      steps.forEach(function (s) { s.classList.toggle("now", s === pick); });
-      clearTimeout(timer);
-      timer = setTimeout(function () { if (demo) demo.step(now); }, 160);
+    var small = isSmall();
+    if (!small) {
+      // Desktop: the step in the middle of the reading area drives the device.
+      var pick = steps[0];
+      steps.forEach(function (s) { if (!s.classList.contains("only-phone") && s.getBoundingClientRect().top < window.innerHeight * 0.55) pick = s; });
+      var name = pick.getAttribute("data-step");
+      if (name !== now) {
+        show(name);
+        clearTimeout(timer);
+        timer = setTimeout(function () { if (demo) demo.step(now); }, 160);
+      }
     }
     document.documentElement.classList.toggle("past", window.scrollY > 90);
     var sec = "room";
     ["download", "news"].forEach(function (id) { if ($("#" + id).getBoundingClientRect().top < window.innerHeight * 0.5) sec = id; });
     var a = $('[data-sec="' + sec + '"]', nav);
     if (!a.classList.contains("on")) select(nav, a);
-    var sticky = $("#sticky"), dl = $("#download").getBoundingClientRect();
-    var show = $("#hero-cta").getBoundingClientRect().bottom < 0 && !(dl.top < window.innerHeight * 0.7 && dl.bottom > 0);
-    sticky.classList.toggle("show", show);
-    if (show) sticky.removeAttribute("tabindex"); else sticky.setAttribute("tabindex", "-1");
   }
-  if (platform === "windows") {
-    var st = $("#sticky");
-    st.href = "https://github.com/" + REPO + "/releases/latest/download/streamflix-windows-x64.msi";
-    st.textContent = "הורדה ל-Windows";
-  }
+
+  /* ---------- Phones: the capsule under the device chooses what it shows ---------- */
+  var ORDER = ["home", "play", "subs", "sync", "offline"];
+  function go(name) { if (name === now) return; show(name); clearTimeout(timer); if (demo) demo.step(name); }
+  $all(".pill", tour).forEach(function (b) { b.addEventListener("click", function () { go(b.getAttribute("data-go")); }); });
+  $("#full-open").addEventListener("click", function () { if (demo) demo.open(); });
+  $("#full-close").addEventListener("click", function () { if (demo) demo.close(); });
+  $("#device").addEventListener("sfclose", function () { if (isSmall()) { show("home"); if (demo) demo.step("home"); } });
+  // A sideways swipe on the caption goes to the next / previous one (RTL: right = next).
+  var sx = null, sy = 0;
+  steps.forEach(function (s) {
+    if (s.classList.contains("first")) return;
+    s.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    s.addEventListener("touchend", function (e) {
+      if (sx === null || !isSmall()) return;
+      var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      var i = ORDER.indexOf(now) + (dx > 0 ? 1 : -1);
+      if (ORDER[i]) go(ORDER[i]);
+    }, { passive: true });
+  });
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll);
+  show("home");
   onScroll();
 
   if (typeof fetch === "function") {

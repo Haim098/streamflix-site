@@ -24,8 +24,8 @@
 <link rel="preload" href="assets/fonts/heebo-black.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/heebo-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://api.github.com" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=202612012">
-<link rel="stylesheet" href="assets/demo.css?v=202612012">
+<link rel="stylesheet" href="assets/site.css?v=202612013">
+<link rel="stylesheet" href="assets/demo.css?v=202612013">
 <script>
   (function () {
     var ua = navigator.userAgent || "", p = "other";
@@ -66,6 +66,10 @@
         <p class="fine"><span data-version-line>חינם, בלי פרסומות ובלי מעקב</span></p>
         <p class="fine only-ios">אין עדיין גרסה לאייפון ולאייפד.</p>
       </section>
+      <section class="step only-phone" data-step="home" aria-hidden="true">
+        <h2>מסך הבית שלכם</h2>
+        <p class="say">המשך צפייה, עשרת המובילים והמלצות לפי הטעם שלכם. נגיעה במכשיר פותחת את האפליקציה במסך מלא.</p>
+      </section>
       <section class="step" data-step="play">
         <h2>לוחצים נגן, והסרט מתחיל</h2>
         <p class="say">בלי לחכות שההורדה תסתיים. StreamFlix בוחרת מקור מתאים, ואם הוא נתקע היא מציעה לעבור לבא אחריו.</p>
@@ -85,7 +89,16 @@
     </div>
     <div class="stage" id="stage">
       <div class="glow-wrap" aria-hidden="true"><canvas id="glow" width="48" height="28"></canvas></div>
+      <div class="fullbar"><span>StreamFlix</span><button type="button" id="full-close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>סגירה</button></div>
       <div id="device"><noscript><img src="assets/demo/poster.webp" alt=""></noscript></div>
+      <button type="button" class="btn small" id="full-open"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>לפתוח במסך מלא</button>
+      <div class="pills tour" id="tour" role="group" aria-label="מה לראות בהדגמה">
+        <button type="button" class="pill on" data-go="home" aria-label="בית" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><span>בית</span></button>
+        <button type="button" class="pill" data-go="play" aria-label="נגן" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span>נגן</span></button>
+        <button type="button" class="pill" data-go="subs" aria-label="כתוביות" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 12.5h4M14 12.5h3M7 15.5h10"/></svg><span>כתוביות</span></button>
+        <button type="button" class="pill" data-go="sync" aria-label="מחשב" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2 19h20"/></svg><span>מחשב</span></button>
+        <button type="button" class="pill" data-go="offline" aria-label="הורדות" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6.5 11l5.5 5.5 5.5-5.5M5 20h14"/></svg><span>הורדות</span></button>
+      </div>
       <div class="pills switch" id="switch" role="group" aria-label="בחירת מכשיר להדגמה">
         <button type="button" class="pill on" data-dev="phone" aria-label="טלפון"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span>טלפון</span></button>
         <button type="button" class="pill" data-dev="tablet" aria-label="טאבלט"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M18.5 11v2"/></svg><span>טאבלט</span></button>
@@ -153,9 +166,7 @@
   <p class="credit">הסרטים בהדגמה הם הסרטים הפתוחים של <a href="https://studio.blender.org/films/" rel="noopener">Blender</a>, ברישיון <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">Creative Commons Attribution</a>. הטריילר: Sintel, <bdi>© Blender Foundation, durian.blender.org</bdi> (CC BY 3.0), חתוך ודחוס מחדש. תמונות ודירוגים: <a href="https://www.themoviedb.org/" rel="noopener">TMDB</a>. <bdi>This product uses the TMDB API but is not endorsed or certified by TMDB.</bdi></p>
 </footer>
 
-<a class="btn white sticky" id="sticky" href="https://github.com/Haim098/streamflix-releases/releases/latest/download/streamflix-arm64-v8a.apk" tabindex="-1">הורדה לאנדרואיד</a>
-
-<script src="assets/demo.js?v=202612012"></script>
-<script src="assets/site.js?v=202612012"></script>
+<script src="assets/demo.js?v=202612013"></script>
+<script src="assets/site.js?v=202612013"></script>
 </body>
 </html>

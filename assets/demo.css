@@ -38,6 +38,13 @@
 .view::-webkit-scrollbar, .detail-scroll::-webkit-scrollbar, .rail::-webkit-scrollbar { display: none; }
 /* The wheel belongs to the page until the visitor has touched the device. */
 .dev:not(.is-live) .view, .dev:not(.is-live) .detail-scroll { overflow-y: hidden; }
+@media (max-width: 899px) {
+  html:not(.full) .view, html:not(.full) .detail-scroll { overflow-y: hidden; }
+  html:not(.full) .app { pointer-events: none; }
+  html.full .dev .view, html.full .dev .detail-scroll { overflow-y: auto; overscroll-behavior: contain; }
+  html.full body .stage #device .pills { touch-action: none; }
+  html.full .dev-shell { box-shadow: none; }
+}
 
 /* ---------- Capsules ---------- */
 .pills {

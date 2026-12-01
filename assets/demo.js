@@ -93,7 +93,7 @@
   host.innerHTML =
     '<div class="dev" role="region" aria-label="הדגמה פעילה של StreamFlix"><div class="dev-shell"></div><div class="dev-base"></div><div class="dev-screen"><div class="app">' +
     '<div class="browse"><div class="view"></div><div class="heads"></div><nav class="pills bar" aria-label="ניווט באפליקציה"></nav><div class="detail-host"></div></div>' +
-    '<div class="player"><video playsinline muted preload="none" poster="' + D + 'poster.webp"></video><div class="subs" aria-live="off"></div><div class="pc"></div><div class="panel-host"></div></div>' +
+    '<div class="player"><video playsinline muted preload="none" poster="' + D + 'poster.webp?v=2"></video><div class="subs" aria-live="off"></div><div class="pc"></div><div class="panel-host"></div></div>' +
     '<div class="toast" role="status"></div></div></div></div>';
   var dev = host.firstChild, app = q(".app"), screen = q(".dev-screen"), view = q(".view"), heads = q(".heads"), bar = q(".bar"), dhost = q(".detail-host");
   var player = q(".player"), video = q("video"), subs = q(".subs"), pc = q(".pc"), phost = q(".panel-host"), toastEl = q(".toast");
@@ -222,8 +222,18 @@
   }
 
   /* ---------- Player ---------- */
-  var src = D + "sintel.mp4", loaded = false;
-  function loadVideo() { if (!loaded) { loaded = true; video.src = src; video.preload = "auto"; video.load(); } }
+  var src = D + "sintel.mp4?v=2", START = 22.5, loaded = false;
+  // Loading also parks the film on its first frame, so pressing play only has to start it.
+  function loadVideo() { if (loaded) return; loaded = true; video.src = src; video.preload = "auto"; pendingT = START; video.load(); }
+  // In the background once the page is done. Not on data saver or a slow network: there it waits
+  // for a sign of interest (pointer over the device, a touch, full screen).
+  function loadLater() {
+    var net = navigator.connection || {};
+    if (net.saveData || /(^|-)(2g|3g)$/.test(net.effectiveType || "")) return;
+    if (window.requestIdleCallback) requestIdleCallback(loadVideo, { timeout: 2000 }); else setTimeout(loadVideo, 600);
+  }
+  if (document.readyState === "complete") setTimeout(loadLater, 0); else window.addEventListener("load", loadLater);
+  ["pointerenter", "touchstart", "focusin"].forEach(function (e) { dev.addEventListener(e, loadVideo, { passive: true }); });
   function fmt(s) { s = Math.max(0, s | 0); return ((s / 60) | 0) + ":" + ("0" + s % 60).slice(-2); }
   pc.innerHTML = '<div class="pt"><button type="button" data-a="sound" aria-label="קול" class="snd"></button><div><b>Sintel</b><small>הטריילר הרשמי · 2010</small></div><button type="button" data-a="exit" aria-label="יציאה מהנגן">' + ic("close") + '</button></div>' +
     '<div class="pm"><button type="button" class="sk" data-a="skip:-10" aria-label="10 שניות אחורה">' + ic("rew") + '<b>10</b></button><button type="button" class="pp" data-a="pp" aria-label="נגן או השהה"></button><button type="button" class="sk" data-a="skip:10" aria-label="10 שניות קדימה">' + ic("ffw") + '<b>10</b></button></div>' +
@@ -232,7 +242,7 @@
   var seek = q(".seek", pc), pp = q(".pp", pc), snd = q(".snd", pc), tm = q(".tm", pc);
   function drawPlay() { pp.innerHTML = ic(video.paused ? "play" : "pause"); snd.innerHTML = ic(video.muted ? "mute" : "vol"); }
   ["play", "pause", "volumechange"].forEach(function (e) { video.addEventListener(e, drawPlay); });
-  video.addEventListener("ended", function () { video.currentTime = 22; tryPlay(); });
+  video.addEventListener("ended", function () { video.currentTime = START; tryPlay(); });
   function tryPlay() { var p = video.play(); if (p && p.catch) p.catch(function () { drawPlay(); }); }
   function dur() { return isFinite(video.duration) && video.duration ? video.duration : 52; }
   function seekTo(t) { pendingT = t; if (video.readyState > 0) { video.currentTime = t; pendingT = null; } paintPlayer(); }
@@ -240,7 +250,7 @@
   video.addEventListener("loadedmetadata", function () { if (pendingT !== null) { video.currentTime = pendingT; pendingT = null; } });
   function paintPlayer() {
     if (!S.player) return;
-    if (looping && !video.paused && pendingT === null && video.currentTime > 45.6) seekTo(22);
+    if (looping && !video.paused && pendingT === null && video.currentTime > 45.6) seekTo(START);
     var t = pendingT !== null ? pendingT : video.currentTime;
     seek.style.setProperty("--p", (t / dur() * 100).toFixed(2) + "%");
     seek.setAttribute("aria-valuenow", Math.round(t));
@@ -304,7 +314,7 @@
     else if (n === "seg") { S.seg = v; draw(); }
     else if (n === "open") { S.detail = +v; S.qm = false; drawDetail(true); }
     else if (n === "back") { S.detail = 0; drawDetail(); }
-    else if (n === "play") { if (+v !== 45745) toast("בהדגמה מתנגן הטריילר של Sintel"); openPlayer(video.currentTime > 1 ? null : 22); }
+    else if (n === "play") { if (+v !== 45745) toast("בהדגמה מתנגן הטריילר של Sintel"); openPlayer(null); }
     else if (n === "qm") { S.qm = !S.qm; drawDetail(); }
     else if (n === "qual") { S.qual = v; S.qm = false; drawDetail(); }
     else if (n === "listed") { var k = S.mine.indexOf(S.detail); if (k < 0) S.mine.unshift(S.detail); else S.mine.splice(k, 1); toast(k < 0 ? "נוסף לרשימה שלי" : "הוסר מהרשימה שלי"); drawDetail(); if (S.tab === "mine") draw(true); }
@@ -452,6 +462,7 @@
   function openFull() {
     if (full) return;
    
+    loadVideo();
     full = true;
     S.panel = null; drawPanel();
     if (S.device !== "desktop") S.device = Math.min(window.innerWidth, window.innerHeight) >= 600 ? "tablet" : "phone";
@@ -506,7 +517,7 @@
     else {
       var id = S.detail || (S.tab === "home" ? HEROES[heroI] : 1687677);
       if (S.tab === "mine" && !S.detail) id = 891761;
-      el = gimg(S.player ? D + "poster.webp" : films[id].b); w = el.naturalWidth; h = el.naturalHeight;
+      el = gimg(S.player ? D + "poster.webp?v=2" : films[id].b); w = el.naturalWidth; h = el.naturalHeight;
       if (!el.complete) return;
     }
     if (!w) return;

@@ -190,8 +190,10 @@
       if (b.tagName === "BUTTON") b.setAttribute("aria-pressed", b === pill ? "true" : "false");
     });
   }
+  var timer = 0;
   var sw = $("#switch"), plat = $("#plat"), nav = $("#nav"), demo = window.SFDemo;
-  $all(".pill", sw).forEach(function (b) { b.addEventListener("click", function () { if (demo) demo.device(b.getAttribute("data-dev")); select(sw, b); }); });
+  $all(".pill", sw).forEach(function (b) { b.addEventListener("click", function () { clearTimeout(timer); if (demo) demo.device(b.getAttribute("data-dev")); select(sw, b); }); });
+  $("#device").addEventListener("pointerdown", function () { clearTimeout(timer); });
   $("#device").addEventListener("sfdemo", function (e) { select(sw, $('[data-dev="' + e.detail.device + '"]', sw)); });
   function pane(p) {
     select(plat, $('[data-pane="' + p + '"]', plat));
@@ -201,7 +203,7 @@
   pane(platform === "android" ? "android" : "windows");
 
   /* ---------- Guided scroll: the step in the middle of the reading area drives the device ---------- */
-  var steps = $all(".step"), now = "home", timer = 0;
+  var steps = $all(".step"), now = "home";
   function onScroll() {
     var small = window.innerWidth < 900, line = window.innerHeight * (small ? 0.8 : 0.55), pick = steps[0];
     steps.forEach(function (s) { if (s.getBoundingClientRect().top < line) pick = s; });

@@ -133,7 +133,7 @@ h1 { font-size: clamp(58px, 7.2vw, 128px); line-height: .93; font-weight: 900; l
   .words { display: contents; }
   .step { padding-inline: var(--edge-r) var(--edge-l); }
   .step.first { order: 0; min-height: 0; padding-top: 108px; padding-bottom: 8px; position: relative; z-index: 2; }
-  .stage { order: 1; top: 0; align-self: stretch; height: 63svh; min-height: 420px; padding: 18px 12px 12px; gap: 14px; z-index: 4; background: linear-gradient(#000 90%, transparent); overflow: hidden; }
+  .stage { order: 1; top: 0; align-self: stretch; height: 63svh; min-height: 420px; padding: 18px 12px 12px; gap: 14px; z-index: 4; background: linear-gradient(#000 90%, transparent); overflow: clip; }
   .glow-wrap { inset: -6% -20% 0; }
   .words { padding: 0; }
   .step:not(.first) { order: 2; min-height: 64svh; justify-content: flex-start; padding-top: 24px; padding-bottom: 96px; }

@@ -1,4 +1,4 @@
-/* StreamFlix landing page: release data, guided scroll, capsules. No dependencies, no tracking. */
+/* StreamFlix landing page: release data, the device switch, the sheets. No dependencies, no tracking. */
 (function () {
   "use strict";
 
@@ -98,15 +98,6 @@
 
   function ver(rel) { return rel ? rel.tag.replace(/^v/i, "") : ""; }
 
-  // "0.13.2", or per platform once they differ ("Windows 0.13.1 · אנדרואיד 0.13.2"), this
-  // device's platform first.
-  function versionLabel(info) {
-    var w = ver(info.windows), a = ver(info.android);
-    if (!w || !a || w === a) return w || a;
-    var win = "Windows " + w, and = "אנדרואיד " + a;
-    return platform === "windows" ? win + " · " + and : and + " · " + win;
-  }
-
   function applyRelease(info) {
     var byName = {};
     [[info.android, /\.apk$/i], [info.windows, /\.msi$/i]].forEach(function (p) {
@@ -126,9 +117,7 @@
       var bdi = el("bdi", null, fmtSize(hit.asset.size)); bdi.setAttribute("dir", "ltr");
       n.appendChild(bdi);
     });
-    $all("[data-ver]").forEach(function (n) { var v = ver(info[n.getAttribute("data-ver")]); if (v) n.textContent = "גרסה " + v; });
-    var vl = $("[data-version-line]"), label = versionLabel(info);
-    if (vl && label) vl.textContent = "חינם, בלי פרסומות ובלי מעקב · גרסה " + label;
+    $all("[data-ver]").forEach(function (n) { var v = ver(info[n.getAttribute("data-ver")]); if (v) n.textContent = " · גרסה " + v; });
     var hashes = $("[data-hashes]");
     if (hashes) {
       var dl = $("dl", hashes), any = false;
@@ -155,7 +144,7 @@
     if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
   }
   function renderNotes(rel) {
-    var box = $("#notes"), when = $("[data-news-when]"), more = $("#more-notes");
+    var box = $("#notes"), when = $("[data-news-when]");
     if (!box || !rel.body) return;
     $("[data-news-ver]").textContent = ver(rel);
     var rows = [], intro = [];
@@ -168,92 +157,56 @@
       } else if (line && line.charAt(0) !== "#" && !rows.length) intro.push(line);
     });
     var d = fmtDate(rel.date);
-    when.textContent = (d ? d + ". " : "") + intro.join(" ");
-    if (!rows.length) return;
-    rows.forEach(function (r, i) {
-      var n = el("div", "note"), h = el("h3", null, r[0]), p = el("p");
+    when.textContent = "גרסה " + ver(rel) + (d ? ", " + d : "") + ". " + intro.join(" ");
+    rows.forEach(function (r) {
+      var n = el("div", "note"), p = el("p");
+      if (r[0]) n.appendChild(el("h3", null, r[0]));
       inline(p, r[1]);
-      n.appendChild(h); n.appendChild(p);
-      if (i > 3) n.hidden = true;
+      n.appendChild(p);
       box.appendChild(n);
     });
-    if (rows.length > 4) {
-      more.hidden = false;
-      more.addEventListener("click", function () { $all(".note", box).forEach(function (n) { n.hidden = false; }); more.hidden = true; });
-    }
   }
 
-  /* ---------- Capsules ---------- */
-  function select(group, pill) {
-    $all(".pill", group).forEach(function (b) {
-      b.classList.toggle("on", b === pill);
-      if (b.tagName === "BUTTON") b.setAttribute("aria-pressed", b === pill ? "true" : "false");
+  /* ---------- Phone / computer ---------- */
+  var sw = $("#switch"), demo = window.SFDemo;
+  function mark(dev) {
+    $all(".pill", sw).forEach(function (b) {
+      var on = b.getAttribute("data-dev") === dev;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
     });
   }
-  var timer = 0;
-  var sw = $("#switch"), plat = $("#plat"), nav = $("#nav"), demo = window.SFDemo;
-  $all(".pill", sw).forEach(function (b) { b.addEventListener("click", function () { clearTimeout(timer); if (demo) demo.device(b.getAttribute("data-dev")); select(sw, b); }); });
-  $("#device").addEventListener("pointerdown", function () { clearTimeout(timer); });
-  $("#device").addEventListener("sfdemo", function (e) { select(sw, $('[data-dev="' + e.detail.device + '"]', sw)); });
-  function pane(p) {
-    select(plat, $('[data-pane="' + p + '"]', plat));
-    $all(".pane").forEach(function (n) { n.classList.toggle("on", n.getAttribute("data-p") === p); });
-  }
-  $all(".pill", plat).forEach(function (b) { b.addEventListener("click", function () { pane(b.getAttribute("data-pane")); }); });
-  pane(platform === "android" ? "android" : "windows");
-
-  /* ---------- Guided scroll: the step in the middle of the reading area drives the device ---------- */
-  var steps = $all(".step"), tour = $("#tour"), now = "home";
-  function isSmall() { return window.innerWidth < 900; }
-  function show(name) {
-    now = name;
-    steps.forEach(function (s) { s.classList.toggle("now", s.getAttribute("data-step") === name); });
-    select(tour, $('[data-go="' + name + '"]', tour));
-  }
-  function onScroll() {
-    var small = isSmall();
-    if (!small) {
-      // Desktop: the step in the middle of the reading area drives the device.
-      var pick = steps[0];
-      steps.forEach(function (s) { if (!s.classList.contains("only-phone") && s.getBoundingClientRect().top < window.innerHeight * 0.55) pick = s; });
-      var name = pick.getAttribute("data-step");
-      if (name !== now) {
-        show(name);
-        clearTimeout(timer);
-        timer = setTimeout(function () { if (demo) demo.step(now); }, 160);
-      }
-    }
-    document.documentElement.classList.toggle("past", window.scrollY > 90);
-    var sec = "room";
-    ["download", "news"].forEach(function (id) { if ($("#" + id).getBoundingClientRect().top < window.innerHeight * 0.5) sec = id; });
-    var a = $('[data-sec="' + sec + '"]', nav);
-    if (!a.classList.contains("on")) select(nav, a);
-  }
-
-  /* ---------- Phones: the capsule under the device chooses what it shows ---------- */
-  var ORDER = ["home", "play", "subs", "sync", "offline"];
-  function go(name) { if (name === now) return; show(name); clearTimeout(timer); if (demo) demo.step(name); }
-  $all(".pill", tour).forEach(function (b) { b.addEventListener("click", function () { go(b.getAttribute("data-go")); }); });
-  $("#full-open").addEventListener("click", function () { if (demo) demo.open(); });
+  $all(".pill", sw).forEach(function (b) { b.addEventListener("click", function () { if (demo) demo.device(b.getAttribute("data-dev")); }); });
+  $("#device").addEventListener("sfdemo", function (e) { mark(e.detail.device === "desktop" ? "desktop" : "phone"); });
   $("#full-close").addEventListener("click", function () { if (demo) demo.close(); });
-  $("#device").addEventListener("sfclose", function () { if (isSmall()) { show("home"); if (demo) demo.step("home"); } });
-  // A sideways swipe on the caption goes to the next / previous one (RTL: right = next).
-  var sx = null, sy = 0;
-  steps.forEach(function (s) {
-    if (s.classList.contains("first")) return;
-    s.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-    s.addEventListener("touchend", function (e) {
-      if (sx === null || !isSmall()) return;
-      var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
-      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-      var i = ORDER.indexOf(now) + (dx > 0 ? 1 : -1);
-      if (ORDER[i]) go(ORDER[i]);
-    }, { passive: true });
+
+  /* ---------- Sheets ---------- */
+  function openSheet(id) {
+    var d = document.getElementById(id);
+    if (!d || typeof d.showModal !== "function" || d.open) return;
+    d.showModal();
+    $(".sheet-body", d).scrollTop = 0;
+  }
+  $("#s-install").classList.add("wide");
+  if (platform === "android") $("#s-install .sheet-body").insertBefore($('#s-install [data-plat="android"]'), $('#s-install [data-plat="windows"]'));
+  $all("[data-open]").forEach(function (b) { b.addEventListener("click", function () { openSheet(b.getAttribute("data-open")); }); });
+  $all(".sheet").forEach(function (d) {
+    d.addEventListener("click", function (e) { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
   });
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll);
-  show("home");
-  onScroll();
+  // The download starts; the steps for installing it open with it.
+  $all(".cta [data-file]").forEach(function (a) { a.addEventListener("click", function () { setTimeout(function () { openSheet("s-install"); }, 500); }); });
+
+  /* Desktop: the buttons sit right under the text, whatever its height. */
+  function placeCta() {
+    var get = $(".get"), copy = $(".copy");
+    if (getComputedStyle($(".page")).display !== "grid") { get.style.removeProperty("--cta-y"); return; }
+    var c = copy.getBoundingClientRect(), box = copy.lastElementChild.offsetHeight ? copy.lastElementChild : $(".lede");
+    var mid = (c.top + c.bottom) / 2, y = box.getBoundingClientRect().bottom + (window.innerHeight < 480 ? 16 : 32) + get.offsetHeight / 2 - mid;
+    get.style.setProperty("--cta-y", Math.round(y) + "px");
+  }
+  window.addEventListener("resize", placeCta);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeCta);
+  placeCta();
 
   if (typeof fetch === "function") {
     loadRelease().then(applyRelease).catch(function () { /* offline or rate-limited: the static links stay */ });

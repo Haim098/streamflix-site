@@ -24,8 +24,8 @@
 <link rel="preload" href="assets/fonts/heebo-black.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/heebo-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://api.github.com" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=202612013">
-<link rel="stylesheet" href="assets/demo.css?v=202612013">
+<link rel="stylesheet" href="assets/site.css?v=202612014">
+<link rel="stylesheet" href="assets/demo.css?v=202612014">
 <script>
   (function () {
     var ua = navigator.userAgent || "", p = "other";
@@ -37,136 +37,105 @@
   })();
 </script>
 </head>
-<body id="top">
-<a class="skip" href="#download">דלגו להורדה</a>
+<body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-win" viewBox="0 0 24 24"><path d="M3 5.1 10.4 4v7.1H3V5.1Zm8.3-1.2L21 2.5v8.6h-9.7V3.9ZM3 12.9h7.4V20L3 18.9v-6Zm8.3 0H21v8.6l-9.7-1.4v-7.2Z"/></symbol>
   <symbol id="i-android" viewBox="0 0 24 24"><path d="M17.6 9.5 19.3 6.6a.5.5 0 0 0-.9-.5l-1.7 3a10.6 10.6 0 0 0-9.4 0l-1.7-3a.5.5 0 1 0-.9.5l1.7 2.9A9.9 9.9 0 0 0 1.5 17h21a9.9 9.9 0 0 0-4.9-7.5ZM7 14.2a1 1 0 1 1 0-2.1 1 1 0 0 1 0 2.1Zm10 0a1 1 0 1 1 0-2.1 1 1 0 0 1 0 2.1Z"/></symbol>
 </svg>
+<div class="page">
+  <header class="top">
+    <a class="brand" href="./" aria-label="StreamFlix"><img src="assets/logo.png" alt="" width="34" height="34">StreamFlix</a>
+  </header>
 
-<header class="top">
-  <a class="brand" href="#top" aria-label="StreamFlix, לראש העמוד"><img src="assets/logo.png" alt="" width="34" height="34">StreamFlix</a>
-  <nav class="pills" id="nav" aria-label="ניווט בעמוד">
-    <a class="pill on" href="#top" data-sec="room" aria-label="האפליקציה"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span>האפליקציה</span></a>
-    <a class="pill" href="#download" data-sec="download" aria-label="הורדה"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6.5 11l5.5 5.5 5.5-5.5M5 20h14"/></svg><span>הורדה</span></a>
-    <a class="pill" href="#news" data-sec="news" aria-label="מה חדש"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4l1.9 5.1L18 11l-5.1 1.9L11 18l-1.9-5.1L4 11l5.1-1.9zM18.5 3.5v3M17 5h3"/></svg><span>מה חדש</span></a>
-  </nav>
-</header>
-
-<main>
-  <div class="room" id="room">
-    <div class="words">
-      <section class="step first now" data-step="home">
-        <h1>מה רואים<br>הערב?</h1>
-        <p class="lede">StreamFlix היא אפליקציית צפייה אישית בעברית, לטלפון, לטאבלט ולמחשב. זו שכאן פועלת: אפשר לגלוש, לפתוח סרט וללחוץ נגן.</p>
-        <div class="cta" id="hero-cta">
-          <a class="btn" data-plat="windows" href="https://github.com/Haim098/streamflix-releases/releases/latest/download/streamflix-windows-x64.msi"><svg class="g" aria-hidden="true"><use href="#i-win"/></svg>הורדה ל-Windows</a>
-          <a class="btn" data-plat="android" href="https://github.com/Haim098/streamflix-releases/releases/latest/download/streamflix-arm64-v8a.apk"><svg class="g" aria-hidden="true"><use href="#i-android"/></svg>הורדה לאנדרואיד</a>
-        </div>
-        <p class="fine"><span data-version-line>חינם, בלי פרסומות ובלי מעקב</span></p>
-        <p class="fine only-ios">אין עדיין גרסה לאייפון ולאייפד.</p>
-      </section>
-      <section class="step only-phone" data-step="home" aria-hidden="true">
-        <h2>מסך הבית שלכם</h2>
-        <p class="say">המשך צפייה, עשרת המובילים והמלצות לפי הטעם שלכם. נגיעה במכשיר פותחת את האפליקציה במסך מלא.</p>
-      </section>
-      <section class="step" data-step="play">
-        <h2>לוחצים נגן, והסרט מתחיל</h2>
-        <p class="say">בלי לחכות שההורדה תסתיים. StreamFlix בוחרת מקור מתאים, ואם הוא נתקע היא מציעה לעבור לבא אחריו.</p>
-      </section>
-      <section class="step" data-step="subs">
-        <h2>כתוביות שיושבות בדיוק</h2>
-        <p class="say">עברית מכמה ספקים, מסונכרנת לפי הסאונד של הסרט. אין עברית? התרגום נעשה ב-AI. נסו לשנות גודל ותזמון.</p>
-      </section>
-      <section class="step" data-step="sync">
-        <h2>ממשיכים במסך הגדול</h2>
-        <p class="say">אותו סרט, מאותה שנייה. המיקום, הרשימות והפרופילים עוברים בין המכשירים דרך Google Drive שלכם.</p>
-      </section>
-      <section class="step" data-step="offline">
-        <h2>גם בלי אינטרנט</h2>
-        <p class="say">מורידים סרט או פרק לפני הנסיעה, משהים וממשיכים מתי שרוצים, וצופים בלי חיבור. הכתוביות נשמרות יחד איתו.</p>
-      </section>
+  <main class="main">
+    <div class="copy">
+      <h1>מה רואים <br>הערב?</h1>
+      <p class="lede">אפליקציית צפייה אישית בעברית, לטלפון ולמחשב. זו שכאן פועלת, לחצו ונסו.</p>
+      <p class="more">כתוביות מסונכרנות, הורדות לצפייה בלי אינטרנט, והמשך צפייה בין המכשירים.</p>
     </div>
-    <div class="stage" id="stage">
+    <div class="stage">
       <div class="glow-wrap" aria-hidden="true"><canvas id="glow" width="48" height="28"></canvas></div>
       <div class="fullbar"><span>StreamFlix</span><button type="button" id="full-close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>סגירה</button></div>
       <div id="device"><noscript><img src="assets/demo/poster.webp" alt=""></noscript></div>
-      <button type="button" class="btn small" id="full-open"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>לפתוח במסך מלא</button>
-      <div class="pills tour" id="tour" role="group" aria-label="מה לראות בהדגמה">
-        <button type="button" class="pill on" data-go="home" aria-label="בית" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><span>בית</span></button>
-        <button type="button" class="pill" data-go="play" aria-label="נגן" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span>נגן</span></button>
-        <button type="button" class="pill" data-go="subs" aria-label="כתוביות" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 12.5h4M14 12.5h3M7 15.5h10"/></svg><span>כתוביות</span></button>
-        <button type="button" class="pill" data-go="sync" aria-label="מחשב" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2 19h20"/></svg><span>מחשב</span></button>
-        <button type="button" class="pill" data-go="offline" aria-label="הורדות" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6.5 11l5.5 5.5 5.5-5.5M5 20h14"/></svg><span>הורדות</span></button>
-      </div>
       <div class="pills switch" id="switch" role="group" aria-label="בחירת מכשיר להדגמה">
-        <button type="button" class="pill on" data-dev="phone" aria-label="טלפון"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span>טלפון</span></button>
-        <button type="button" class="pill" data-dev="tablet" aria-label="טאבלט"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M18.5 11v2"/></svg><span>טאבלט</span></button>
-        <button type="button" class="pill" data-dev="desktop" aria-label="מחשב"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2 19h20"/></svg><span>מחשב</span></button>
+        <button type="button" class="pill on" data-dev="phone" aria-label="טלפון" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span>טלפון</span></button>
+        <button type="button" class="pill" data-dev="desktop" aria-label="מחשב" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2 19h20"/></svg><span>מחשב</span></button>
       </div>
     </div>
-  </div>
+    <div class="get">
+      <div class="cta">
+        <a class="btn" data-plat="windows" data-file aria-label="הורדה ל-Windows" href="https://github.com/Haim098/streamflix-releases/releases/latest/download/streamflix-windows-x64.msi"><svg class="g" aria-hidden="true"><use href="#i-win"/></svg><span><i>הורדה ל-</i>Windows</span></a>
+        <a class="btn" data-plat="android" data-file aria-label="הורדה לאנדרואיד" href="https://github.com/Haim098/streamflix-releases/releases/latest/download/streamflix-arm64-v8a.apk"><svg class="g" aria-hidden="true"><use href="#i-android"/></svg><span><i>הורדה ל</i>אנדרואיד</span></a>
+      </div>
+      <p class="only-ios">אין עדיין גרסה לאייפון ולאייפד.</p>
+    </div>
+  </main>
 
-  <section class="sec" id="download" aria-labelledby="dl-t">
-    <h2 id="dl-t">הורדה</h2>
-    <div class="pills plat" id="plat" role="group" aria-label="בחירת מערכת הפעלה">
-      <button type="button" class="pill on" data-pane="windows" aria-label="Windows"><svg class="ic f" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-win"/></svg><span>Windows</span></button>
-      <button type="button" class="pill" data-pane="android" aria-label="אנדרואיד"><svg class="ic f" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-android"/></svg><span>אנדרואיד</span></button>
-    </div>
-    <div class="pane on" data-p="windows">
-      <div class="get">
-        <p class="req">Windows 10 או 11, מחשב 64 ביט. ההתקנה לא דורשת הרשאות מנהל.</p>
-        <a class="btn white" href="https://github.com/Haim098/streamflix-releases/releases/latest/download/streamflix-windows-x64.msi">הורדה ל-Windows</a>
-        <p class="size"><span data-ver="windows"></span><span data-size="streamflix-windows-x64.msi"></span></p>
-      </div>
-      <ol class="how">
-        <li><span><b>פותחים את הקובץ שירד</b> בלחיצה כפולה.</span></li>
-        <li><span>אם מופיע חלון כחול של Windows, לוחצים <b><bdi>More info</bdi></b> ואז <b><bdi>Run anyway</bdi></b>. האפליקציה עדיין לא חתומה דיגיטלית, ולכן הוא שואל.</span></li>
-        <li><span>בניגון הראשון Windows יבקש גישה לרשת. לוחצים <b><bdi>Allow</bdi></b>.</span></li>
-        <li><span>כבר יש פרופיל בטלפון? לוחצים <b>התחבר עם Google</b> במסך "מי צופה?", והכול מגיע גם לכאן.</span></li>
+  <footer class="foot">
+    <button type="button" data-open="s-install">איך מתקינים</button>
+    <button type="button" data-open="s-news">מה חדש<bdi data-news-ver></bdi></button>
+    <a href="privacy/">פרטיות</a>
+    <button type="button" data-open="s-credits">קרדיטים</button>
+  </footer>
+</div>
+
+<dialog class="sheet" id="s-install" aria-labelledby="s-install-t">
+  <header><h2 id="s-install-t">התקנה</h2><button type="button" class="x" data-close aria-label="סגירה"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></header>
+  <div class="sheet-body">
+    <section data-plat="windows">
+      <h3>Windows</h3>
+      <p class="sub">Windows 10 או 11, 64 ביט<span data-ver="windows"></span><span data-size="streamflix-windows-x64.msi"></span></p>
+      <ol>
+        <li>פותחים את הקובץ שירד בלחיצה כפולה. לא צריך הרשאות מנהל.</li>
+        <li>חלון כחול של Windows? לוחצים <b><bdi>More info</bdi></b> ואז <b><bdi>Run anyway</bdi></b>. האפליקציה עדיין לא חתומה דיגיטלית.</li>
+        <li>בניגון הראשון Windows מבקש גישה לרשת. לוחצים <b><bdi>Allow</bdi></b>.</li>
+        <li>כבר יש פרופיל בטלפון? לוחצים <b>התחבר עם Google</b> במסך "מי צופה?".</li>
       </ol>
-    </div>
-    <div class="pane" data-p="android">
-      <div class="get">
-        <p class="req">Android 9 ומעלה, טלפונים וטאבלטים.</p>
-        <a class="btn white" href="https://github.com/Haim098/streamflix-releases/releases/latest/download/streamflix-arm64-v8a.apk">הורדה לאנדרואיד</a>
-        <p class="size"><span data-ver="android"></span><span data-size="streamflix-arm64-v8a.apk"></span></p>
-        <div class="qr"><img src="assets/qr-android.svg" width="112" height="112" alt="קוד QR להורדת StreamFlix לאנדרואיד"><span>אתם במחשב?<br>סרקו עם הטלפון.</span></div>
-        <details class="alt">
-          <summary>הקובץ לא מותקן? גרסאות נוספות</summary>
-          <ul>
-            <li><a href="https://github.com/Haim098/streamflix-releases/releases/latest/download/streamflix-universal.apk">גרסה אוניברסלית, לכל מכשיר</a><span data-size="streamflix-universal.apk"></span></li>
-            <li><a href="https://github.com/Haim098/streamflix-releases/releases/latest/download/streamflix-armeabi-v7a.apk">טלפונים ישנים (32 ביט)</a><span data-size="streamflix-armeabi-v7a.apk"></span></li>
-            <li><a href="https://github.com/Haim098/streamflix-releases/releases/latest/download/streamflix-x86_64.apk">אמולטור (x86_64)</a><span data-size="streamflix-x86_64.apk"></span></li>
-          </ul>
-          <div class="hashes" data-hashes hidden>SHA-256 לבדיקת הקבצים<dl dir="ltr"></dl></div>
-        </details>
-      </div>
-      <ol class="how">
-        <li><span><b>פותחים את הקובץ</b> מההתראה או מתיקיית ההורדות.</span></li>
-        <li><span>אנדרואיד יבקש לאשר התקנה מחוץ לחנות: <b>הגדרות</b>, ואז <b>אפשר ממקור זה</b>, וחוזרים אחורה.</span></li>
-        <li><span>לוחצים <b>התקן</b>. אם Play Protect מזהיר, בוחרים <b>פרטים נוספים</b> ואז <b>התקן בכל זאת</b>.</span></li>
-        <li><span>מכאן האפליקציה <b>מודיעה לבד</b> כשיש גרסה חדשה.</span></li>
+      <a class="btn small" data-file href="https://github.com/Haim098/streamflix-releases/releases/latest/download/streamflix-windows-x64.msi">הורדה ל-Windows</a>
+    </section>
+    <section data-plat="android">
+      <h3>אנדרואיד</h3>
+      <p class="sub">Android 9 ומעלה<span data-ver="android"></span><span data-size="streamflix-arm64-v8a.apk"></span></p>
+      <ol>
+        <li>פותחים את הקובץ מההתראה או מתיקיית ההורדות.</li>
+        <li>מאשרים התקנה מחוץ לחנות: <b>הגדרות</b>, ואז <b>אפשר ממקור זה</b>, וחוזרים אחורה.</li>
+        <li>לוחצים <b>התקן</b>. אם Play Protect מזהיר: <b>פרטים נוספים</b>, ואז <b>התקן בכל זאת</b>.</li>
       </ol>
-    </div>
-  </section>
-
-  <section class="sec" id="news" aria-labelledby="news-t">
-    <h2 id="news-t">מה חדש<bdi data-news-ver></bdi></h2>
-    <p class="when" data-news-when>רשימת השינויים המלאה נמצאת בדף הגרסאות.</p>
-    <div class="notes" id="notes"></div>
-    <div class="after"><button type="button" class="btn small" id="more-notes" hidden>לכל השינויים</button><a class="link" href="https://github.com/Haim098/streamflix-releases/releases" rel="noopener">כל הגרסאות ב-GitHub</a></div>
-  </section>
-</main>
-
-<footer class="foot">
-  <div>אפליקציה פרטית לשימוש אישי ומשפחתי.
-    <nav aria-label="קישורים"><a href="privacy/">מדיניות פרטיות</a><a href="https://github.com/Haim098/streamflix-releases/releases" rel="noopener">GitHub</a></nav>
+      <a class="btn small" data-file href="https://github.com/Haim098/streamflix-releases/releases/latest/download/streamflix-arm64-v8a.apk">הורדה לאנדרואיד</a>
+      <div class="qr"><img src="assets/qr-android.svg" width="96" height="96" alt="קוד QR להורדת StreamFlix לאנדרואיד"><span>אתם במחשב?<br>סרקו עם הטלפון.</span></div>
+      <details>
+        <summary>הקובץ לא מותקן? גרסאות נוספות</summary>
+        <ul>
+          <li><a href="https://github.com/Haim098/streamflix-releases/releases/latest/download/streamflix-universal.apk">אוניברסלית, לכל מכשיר</a><span data-size="streamflix-universal.apk"></span></li>
+          <li><a href="https://github.com/Haim098/streamflix-releases/releases/latest/download/streamflix-armeabi-v7a.apk">טלפונים ישנים (32 ביט)</a><span data-size="streamflix-armeabi-v7a.apk"></span></li>
+          <li><a href="https://github.com/Haim098/streamflix-releases/releases/latest/download/streamflix-x86_64.apk">אמולטור (x86_64)</a><span data-size="streamflix-x86_64.apk"></span></li>
+        </ul>
+        <div class="hashes" data-hashes hidden>SHA-256 לבדיקת הקבצים<dl dir="ltr"></dl></div>
+      </details>
+    </section>
   </div>
-  <p class="credit">הסרטים בהדגמה הם הסרטים הפתוחים של <a href="https://studio.blender.org/films/" rel="noopener">Blender</a>, ברישיון <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">Creative Commons Attribution</a>. הטריילר: Sintel, <bdi>© Blender Foundation, durian.blender.org</bdi> (CC BY 3.0), חתוך ודחוס מחדש. תמונות ודירוגים: <a href="https://www.themoviedb.org/" rel="noopener">TMDB</a>. <bdi>This product uses the TMDB API but is not endorsed or certified by TMDB.</bdi></p>
-</footer>
+</dialog>
 
-<script src="assets/demo.js?v=202612013"></script>
-<script src="assets/site.js?v=202612013"></script>
+<dialog class="sheet" id="s-news" aria-labelledby="s-news-t">
+  <header><h2 id="s-news-t">מה חדש</h2><button type="button" class="x" data-close aria-label="סגירה"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></header>
+  <div class="sheet-body">
+    <p class="sub" data-news-when>רשימת השינויים המלאה נמצאת בדף הגרסאות.</p>
+    <div id="notes"></div>
+    <a class="link" href="https://github.com/Haim098/streamflix-releases/releases" rel="noopener">כל הגרסאות ב-GitHub</a>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="s-credits" aria-labelledby="s-credits-t">
+  <header><h2 id="s-credits-t">קרדיטים</h2><button type="button" class="x" data-close aria-label="סגירה"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></header>
+  <div class="sheet-body">
+    <p>הסרטים בהדגמה הם הסרטים הפתוחים של <a class="link" href="https://studio.blender.org/films/" rel="noopener">Blender</a>, ברישיון <a class="link" href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">Creative Commons Attribution</a>.</p>
+    <p>הטריילר: Sintel, חתוך ודחוס מחדש. <bdi class="en">© Blender Foundation, durian.blender.org, CC BY 3.0</bdi></p>
+    <p>תמונות ודירוגים: <a class="link" href="https://www.themoviedb.org/" rel="noopener">TMDB</a>. <bdi class="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</bdi></p>
+    <p>StreamFlix היא אפליקציה פרטית לשימוש אישי ומשפחתי.</p>
+  </div>
+</dialog>
+
+<script src="assets/demo.js?v=202612014"></script>
+<script src="assets/site.js?v=202612014"></script>
 </body>
 </html>

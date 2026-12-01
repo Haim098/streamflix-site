@@ -169,7 +169,7 @@
     var winTab = S.tab === "home" ? (S.filter === "all" ? "home" : S.filter) : S.tab;
     var win = '<div class="winbar"><span class="wm"><img class="lg" src="assets/logo.png" alt="">StreamFlix</span>' +
       [["home", "בית", "tab:home"], ["s", "סדרות", "filter:s"], ["m", "סרטים", "filter:m"], ["cats", "קטגוריות", "filter:cats"], ["mine", "שלי", "tab:mine"]].map(function (x) { return '<button type="button" class="' + (winTab === x[0] ? "on" : "") + '" data-a="' + x[2] + '">' + x[1] + "</button>"; }).join("") +
-      '<span class="end"><button type="button" data-a="tab:search" aria-label="חיפוש">' + ic("search") + '</button><img src="' + D + 'avatar.webp" alt=""></span></div>';
+      '<span class="end"><button type="button" data-a="tab:search" aria-label="חיפוש">' + ic("search") + '</button><img src="' + D + 'avatar.webp" alt=""><button type="button" class="winx" data-a="closefull" aria-label="סגירה">' + ic("close") + '</button></span></div>';
     var h = "";
     if (S.tab === "home") {
       h = '<header class="hd"><div class="pills">' + (S.genre !== null && S.filter === "cats" ? '' : "") + pill("layers", "הכל", S.filter === "all", "filter:all") + pill("movie", "סרטים", S.filter === "m", "filter:m") + pill("tv", "סדרות", S.filter === "s", "filter:s") + "<i></i>" + pill("grid", S.genre !== null ? GENRES[S.genre][0] : "קטגוריות", S.filter === "cats", "filter:cats") + '</div><button type="button" class="disc" data-a="profile" aria-label="פרופיל"><img src="' + D + 'avatar.webp" alt=""></button></header>';
@@ -277,13 +277,13 @@
   function openPlayer(at) {
     loadVideo();
     if (at != null) seekTo(at);
-    if (!S.player) { S.player = true; S.panel = null; drawPanel(); app.classList.add("in-player"); document.documentElement.classList.toggle("playing", full); layout(true); }
+    if (!S.player) { S.player = true; S.panel = null; drawPanel(); app.classList.add("in-player"); bare(); layout(true); }
     tryPlay(); controls(true); paintPlayer(); emit();
   }
   function closePlayer() {
     if (!S.player) return;
     S.player = false; S.panel = null; drawPanel(); video.pause();
-    app.classList.remove("in-player"); document.documentElement.classList.remove("playing"); layout(true); emit();
+    app.classList.remove("in-player"); bare(); layout(true); emit();
   }
   function drag(e) { var r = seek.getBoundingClientRect(); var k = cur && cur.rot ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width; seekTo(Math.max(0, Math.min(1, k)) * dur()); controls(true); }
   seek.addEventListener("pointerdown", function (e) { seek.setPointerCapture(e.pointerId); drag(e); e.stopPropagation(); });
@@ -315,6 +315,7 @@
     else if (n === "profile") toast("מי צופה?");
     else if (n === "dlpause") { dlPaused = !dlPaused; draw(true); }
     else if (n === "exit") closePlayer();
+    else if (n === "closefull") closeFull();
     else if (n === "pp") { if (video.paused) tryPlay(); else video.pause(); controls(true, video.paused); }
     else if (n === "skip") { seekTo(Math.max(0, Math.min(dur() - 0.5, video.currentTime + +v))); controls(true); }
     else if (n === "sound") { video.muted = !video.muted; controls(true); }
@@ -332,7 +333,7 @@
   var swiped = false;
   dev.addEventListener("click", function (e) {
     if (small() && !full) { openFull(); return; }
-    if (e.isTrusted) { dev.classList.add("is-live"); stopTour(); if (e.target.closest(".seek, .sk")) looping = false; }
+    if (e.isTrusted) { dev.classList.add("is-live"); dev.classList.add("touched"); if (e.target.closest(".seek, .sk")) looping = false; }
     if (swiped) { swiped = false; return; }
     var b = e.target.closest("[data-a]");
     if (b) { act(b.getAttribute("data-a")); return; }
@@ -356,7 +357,7 @@
     var tr = slide.t.isConnected ? slide.t : null;
     if (!tr) { slide = null; return; }
     var hit = Array.prototype.slice.call(tr.querySelectorAll(".pill")).filter(function (b) { var r = b.getBoundingClientRect(); return slide.rot ? px >= r.top && px <= r.bottom : px >= r.left && px <= r.right; })[0];
-    if (hit && !hit.classList.contains("on")) { var go = hit.getAttribute("data-a"); if (go && dev.contains(hit)) { act(go); stopTour(); } else hit.click(); swiped = dev.contains(hit); }
+    if (hit && !hit.classList.contains("on")) { var go = hit.getAttribute("data-a"); if (go && dev.contains(hit)) { act(go); } else hit.click(); swiped = dev.contains(hit); }
   });
   document.addEventListener("pointerup", function () { slide = null; setTimeout(function () { swiped = false; }, 30); });
 
@@ -366,11 +367,19 @@
     var W = boxEl.clientWidth, H = boxEl.clientHeight, narrow = W < 560;
     var d = S.device, v, pad, r, max = 1;
     if (full) {
-      if (S.player && H > W) { var sr = W / 390; return { w: Math.round(H / sr), h: 390, s: sr, p: 0, r: 0, rot: 1 }; }
-      var sc = d === "phone" && H > W ? W / 390 : S.player && H < 390 ? H / 390 : 1;
+      host.classList.remove("crop");
+      if ((S.player || d === "desktop") && H > W) { var vh = d === "desktop" ? 460 : 390, sr = W / vh; return { w: Math.round(H / sr), h: vh, s: sr, p: 0, r: 0, rot: 1 }; }
+      var sc = d === "phone" && H > W ? W / 390 : d === "desktop" ? Math.min(1, H / 460) : S.player && H < 390 ? H / 390 : 1;
       return { w: Math.round(W / sc), h: Math.round(H / sc), s: sc, p: 0, r: 0, rot: 0 };
     }
-    if (d === "phone" && !S.player) { v = [390, 844]; pad = 10; r = 46; max = 0.96; }
+    var crop = d === "phone" && !S.player && small() && H > W * 0.6 && H < 860;
+    host.classList.toggle("crop", crop);
+    if (crop) {
+      // Phones: at least 62% of the width; whatever does not fit fades out at the bottom.
+      var cs = Math.max(Math.min(W * 0.62, 300) / 410, Math.min(H / 864, 0.96));
+      return { w: 390, h: 844, s: cs, p: 10 * cs, r: 46 * cs, rot: 0 };
+    }
+    if (d === "phone" && !S.player) { v = [390, 844]; pad = 10; r = 46; max = 1.25; }
     else if (d === "phone") { v = narrow ? [680, 320] : [844, 390]; pad = 10; r = 46; max = 1; }
     else if (d === "tablet") { v = narrow ? [760, 540] : [1000, 690]; pad = 22; r = 40; }
     else { v = narrow ? [800, 490] : [1080, 660]; pad = 12; r = 16; }
@@ -384,6 +393,7 @@
     dev.style.width = (c.rot ? dh : dw) + "px"; dev.style.height = (c.rot ? dw : dh) + "px";
     q(".dev-shell").style.borderRadius = c.r + c.p * 0.6 + "px";
     screen.style.inset = c.p + "px"; screen.style.borderRadius = c.r * 0.86 + "px";
+    app.style.touchAction = c.rot ? "none" : "";
     app.style.width = c.w + "px"; app.style.height = c.h + "px"; app.style.transform = (c.rot === 1 ? "translateX(" + dh + "px) rotate(90deg) " : "") + "scale(" + c.s + ")";
   }
   function bez(t) { return 1 - Math.pow(1 - t, 3.2); }
@@ -408,31 +418,59 @@
   if ("ResizeObserver" in window) new ResizeObserver(function () { layout(false); }).observe(boxEl);
   else window.addEventListener("resize", function () { layout(false); });
 
+  /* A sideways app does not get the browser's own scrolling in the right direction: do it here. */
+  var ts = null, glide = 0;
+  app.addEventListener("touchstart", function (e) {
+    cancelAnimationFrame(glide); ts = null;
+    if (!cur || !cur.rot || e.touches.length !== 1 || !e.target.closest) return;
+    var p = e.target.closest(".pills, .seek, .panel"); if (p) return;
+    ts = { v: e.target.closest(".view, .detail-scroll"), h: e.target.closest(".rail"), x: e.touches[0].clientX, y: e.touches[0].clientY, vx: 0, vy: 0, axis: "" };
+  }, { passive: true });
+  app.addEventListener("touchmove", function (e) {
+    if (!ts || !cur.rot) return;
+    var t = e.touches[0], dx = t.clientX - ts.x, dy = t.clientY - ts.y;
+    if (!ts.axis) { if (Math.abs(dx) + Math.abs(dy) < 8) return; ts.axis = Math.abs(dx) > Math.abs(dy) ? "v" : "h"; }
+    ts.x = t.clientX; ts.y = t.clientY;
+    if (ts.axis === "v" && ts.v) { ts.v.scrollTop += dx / cur.s; ts.vx = dx / cur.s; }
+    if (ts.axis === "h" && ts.h) { ts.h.scrollLeft -= dy / cur.s; ts.vy = dy / cur.s; }
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  app.addEventListener("touchend", function () {
+    if (!ts || !ts.axis) { ts = null; return; }
+    var m = ts; ts = null;
+    (function step() {
+      m.vx *= 0.94; m.vy *= 0.94;
+      if (m.axis === "v" && m.v) m.v.scrollTop += m.vx; else if (m.h) m.h.scrollLeft -= m.vy;
+      if (Math.abs(m.vx) + Math.abs(m.vy) > 0.4 && !reduce) glide = requestAnimationFrame(step);
+    })();
+  });
+
   /* ---------- Full screen (phones): the preview opens as an app that fills the screen ---------- */
   var full = false, pushed = false;
+  function bare() { document.documentElement.classList.toggle("bare", full && (S.player || S.device === "desktop")); app.classList.toggle("is-full", full); }
   function small() { return window.innerWidth < 900; }
   function openFull() {
     if (full) return;
-    stopTour();
+   
     full = true;
     S.panel = null; drawPanel();
-    S.device = Math.min(window.innerWidth, window.innerHeight) >= 600 ? "tablet" : "phone";
+    if (S.device !== "desktop") S.device = Math.min(window.innerWidth, window.innerHeight) >= 600 ? "tablet" : "phone";
     document.documentElement.classList.add("full");
-    document.documentElement.classList.toggle("playing", S.player);
+    bare();
     layout(false);
     if (S.player) controls(true);
     try { history.pushState({ sfdemo: 1 }, ""); pushed = true; } catch (e) { pushed = false; }
-    var x = document.getElementById("full-close"); if (x) x.focus({ preventScroll: true });
   }
   function endFull() {
     if (!full) return;
     closePlayer();
     full = false; pushed = false;
-    S.device = "phone";
-    document.documentElement.classList.remove("full", "playing");
+    if (S.device === "tablet") S.device = "phone";
+    if (S.tab !== "home" || S.filter !== "all") act("tab:home"); else if (S.detail) { S.detail = 0; drawDetail(); }
+    view.scrollTop = 0;
+    document.documentElement.classList.remove("full"); bare();
     layout(false);
-    host.dispatchEvent(new CustomEvent("sfclose"));
-    var o = document.getElementById("full-open"); if (o) o.focus({ preventScroll: true });
+    emit();
   }
   function closeFull() { if (full && pushed) history.back(); else endFull(); }
   window.addEventListener("popstate", endFull);
@@ -483,50 +521,8 @@
   var autoPaused = false;
   setInterval(function () { if (lightOn && !document.hidden) light(reduce ? 1 : 0.13); }, 70);
 
-  /* ---------- Guided steps (driven by the page's scroll) ---------- */
-  var tour = 0, timers = [];
-  function stopTour() { tour++; timers.forEach(clearTimeout); timers = []; }
-  function later(ms, fn) { var id = tour; timers.push(setTimeout(function () { if (id === tour) fn(); }, ms)); }
-  function tap(sel, then) {
-    var el = q(sel);
-    if (!el) return;
-    if (reduce || document.hidden) { act(el.getAttribute("data-a")); if (then) then(); return; }
-    var a = app.getBoundingClientRect(), r = el.getBoundingClientRect(), s = cur.s;
-    var f = document.createElement("span");
-    f.className = "finger"; f.style.left = (r.left + r.width / 2 - a.left) / s + "px"; f.style.top = (r.top + r.height / 2 - a.top) / s + "px";
-    app.appendChild(f);
-    setTimeout(function () { f.remove(); }, 700);
-    later(380, function () { act(el.getAttribute("data-a")); if (then) then(); });
-  }
-  function reset(tab) { S.panel = null; drawPanel(); if (S.tab !== tab || S.filter !== "all") { act("tab:" + tab); } else if (S.detail) { S.detail = 0; drawDetail(); } }
-  var STEPS = {
-    home: function () { closePlayer(); setDevice("phone"); reset("home"); view.scrollTop = 0; },
-    play: function () {
-      loadVideo();
-      if (S.player && S.device === "phone") { S.panel = null; drawPanel(); controls(true); return; }
-      closePlayer(); setDevice("phone"); reset("home");
-      later(650, function () { if (S.detail !== 45745) act("open:45745"); });
-      later(1500, function () { seekTo(22); tap('.detail [data-a="play:45745"]'); });
-    },
-    subs: function () {
-      looping = true; loadVideo(); setDevice("phone");
-      if (!S.player) openPlayer(35.8); else { seekTo(35.8); tryPlay(); }
-      S.sub = "he"; controls(true, true);
-      later(900, function () { tap(".pl .sb"); });
-    },
-    sync: function () {
-      loadVideo(); S.panel = null; drawPanel();
-      looping = true;
-      if (!S.player) openPlayer(22); else { if (video.currentTime > 38 || video.currentTime < 22) seekTo(22.4); tryPlay(); }
-      later(450, function () { setDevice("desktop"); });
-    },
-    offline: function () {
-      closePlayer(); setDevice("phone"); S.seg = "down"; S.detail = 0; drawDetail();
-      S.tab = "mine"; S.filter = "all"; S.genre = null; draw();
-    }
-  };
   function emit() { host.dispatchEvent(new CustomEvent("sfdemo", { detail: { device: S.device, player: S.player } })); }
 
   draw(); drawPlay(); controls(true, true); layout(false); light(1);
-  window.SFDemo = { step: function (n) { stopTour(); if (STEPS[n]) STEPS[n](); }, device: function (d) { stopTour(); setDevice(d); }, open: openFull, close: closeFull, state: S };
+  window.SFDemo = { device: function (d) { setDevice(d); }, open: openFull, close: closeFull, state: S };
 })();

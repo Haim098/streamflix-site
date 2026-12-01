@@ -36,15 +36,16 @@
 .dev.is-morphing .browse { opacity: 0; }
 .view, .detail-scroll { position: absolute; inset: 0; overflow: hidden auto; scrollbar-width: none; overscroll-behavior: auto; }
 .view::-webkit-scrollbar, .detail-scroll::-webkit-scrollbar, .rail::-webkit-scrollbar { display: none; }
-/* The wheel belongs to the page until the visitor has touched the device. */
-.dev:not(.is-live) .view, .dev:not(.is-live) .detail-scroll { overflow-y: hidden; }
 @media (max-width: 899px) {
-  html:not(.full) .view, html:not(.full) .detail-scroll { overflow-y: hidden; }
   html:not(.full) .app { pointer-events: none; }
-  html.full .dev .view, html.full .dev .detail-scroll { overflow-y: auto; overscroll-behavior: contain; }
-  html.full body .stage #device .pills { touch-action: none; }
-  html.full .dev-shell { box-shadow: none; }
+  html:not(.full) .view, html:not(.full) .detail-scroll { overflow-y: hidden; }
 }
+html.full .view, html.full .detail-scroll { overscroll-behavior: contain; }
+html.full .dev-shell { box-shadow: none; }
+html.full.bare .app * { touch-action: none; }
+/* Until the first touch, the play button breathes once in a while. */
+.dev:not(.touched) .hero .abtn.white { animation: hint 3.2s ease-out 1.6s infinite; }
+@keyframes hint { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .55); } 38%, 100% { box-shadow: 0 0 0 18px rgba(255, 255, 255, 0); } }
 
 /* ---------- Capsules ---------- */
 .pills {
@@ -279,16 +280,18 @@
 .is-tablet .pb, .is-desktop .pb { bottom: 76px; }
 .is-tablet .pl, .is-desktop .pl { gap: 30px; bottom: 16px; }
 
-/* ---------- Toast, fake finger ---------- */
+/* ---------- Toast ---------- */
 .toast {
   position: absolute; z-index: 90; left: 50%; top: 76px; transform: translate(-50%, -8px); padding: 12px 20px; border-radius: 999px; white-space: nowrap;
   background: rgba(20, 20, 20, .96); border: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
   font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s var(--ease-capsule);
 }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
-.finger { position: absolute; z-index: 95; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255, 255, 255, .34); border: 1.5px solid rgba(255, 255, 255, .7); pointer-events: none; animation: finger .62s ease both; }
-@keyframes finger { 0% { opacity: 0; transform: scale(1.7); } 45% { opacity: 1; transform: scale(1); } 70% { opacity: 1; transform: scale(.78); } 100% { opacity: 0; transform: scale(1.15); } }
 
 @media (prefers-reduced-motion: reduce) {
   .app *, .dev, .dev * { animation: none !important; transition-duration: .01s !important; }
 }
+
+/* ---------- The Windows screen in full screen on a phone ---------- */
+.app .winx { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; }
+.app.is-full .winx { display: flex; }
